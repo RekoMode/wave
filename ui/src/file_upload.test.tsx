@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { createEvent, fireEvent, render, waitFor } from '@testing-library/react'
+import { act, createEvent, fireEvent, render, waitFor } from '@testing-library/react'
 import * as T from './core'
 import React from 'react'
 import { FileUpload, XFileUpload } from './file_upload'
@@ -42,6 +42,7 @@ describe('FileUpload.tsx', () => {
     window.XMLHttpRequest = jest.fn(() => xhrMockObj)
     // @ts-ignore
     setTimeout(() => { xhrMockObj['onreadystatechange']() }, 0)
+    return xhrMockObj
   }
 
   it('Renders data-test attr', () => {
@@ -78,6 +79,19 @@ describe('FileUpload.tsx', () => {
 
     await waitFor(() => expect(wave.args[name]).toMatchObject([{ name: 'file.txt' }]), { timeout: 1000 })
     await waitFor(() => expect(pushMock).toHaveBeenCalled(), { timeout: 1000 })
+  })
+
+  it('Shows progress bar while uploading', async () => {
+    const xhrMockObj = mockXhrRequest({ files: [{ name: 'file.txt' }] })
+
+    const { getByTestId, getByText } = render(<XFileUpload model={{ ...fileUploadProps, label: 'upload' }} />)
+    fireEvent.change(getByTestId(name), createChangeEvent([{ name: 'file.txt' }]))
+    fireEvent.click(getByText('upload'))
+
+    // @ts-ignore
+    act(() => { xhrMockObj.upload.onprogress({ loaded: 50, total: 100 }) })
+
+    expect(getByTestId('progress')).toBeInTheDocument()
   })
 
   it('Shows success screen on success upload', async () => {
