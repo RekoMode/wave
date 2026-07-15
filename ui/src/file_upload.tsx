@@ -278,15 +278,14 @@ export const
           <Fluent.Text styles={{ root: { pointerEvents: 'none' } }}>Drop files anywhere within the box.</Fluent.Text>
         )
         else if (percentComplete) return (
-          <>
+          <div data-test='progress'>
             <Fluent.ProgressIndicator
               styles={{ root: { width: '80%' } }}
-              data-test='progress' // TODO: Does not work.
               description={`Uploading: ${(percentComplete * 100).toFixed(2)}%`}
               percentComplete={percentComplete}
             />
             <Fluent.DefaultButton styles={{ root: { marginTop: 12 } }} text='Cancel' onClick={rejectXhr.current} />
-          </>
+          </div>
         )
         else if (files.length) return (
           <>
